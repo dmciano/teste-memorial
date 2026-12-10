@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste Memorial</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<meta name="theme-color" content="#1f4e5f">
+<style>
+  body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;color:#1c2428}
+  h1{font-size:22px}
+  button{font:inherit;padding:8px 16px;border:0;border-radius:6px;background:#1f4e5f;color:#fff;cursor:pointer}
+  #projeto{margin:24px 0;padding:20px;border:1px solid #cfd8dc;border-radius:8px}
+  #projeto strong{display:block;font-size:26px}
+  small{color:#5f6b70}
+</style>
+</head>
+<body>
+<h1>Teste: abrir projeto com duplo clique</h1>
+<p><button id="instalar" hidden>Instalar</button> <span id="status"></span></p>
+<div id="projeto">Nenhum arquivo aberto.</div>
+<small>Depois de instalar, feche esta janela e dê dois cliques em <b>exemplo.memorial</b>.</small>
+<script>
+const $ = id => document.getElementById(id);
+
+async function mostrar(arquivo){
+  const caixa = $('projeto');
+  try{
+    const dados = JSON.parse((await arquivo.text()).replace(/^﻿/, ''));
+    const nome = document.createElement('strong');
+    nome.textContent = dados.projeto || '(sem nome de projeto)';
+    caixa.replaceChildren('Projeto aberto:', nome, 'Arquivo: ' + arquivo.name);
+  }catch(e){
+    caixa.textContent = 'Não consegui ler "' + arquivo.name + '": ' + e.message;
+  }
+}
+
+if('launchQueue' in window){
+  launchQueue.setConsumer(async p => {
+    if(!p.files || !p.files.length) return;
+    try{ await mostrar(await p.files[0].getFile()); }
+    catch(e){ $('projeto').textContent = 'O navegador não liberou o arquivo: ' + e.message; }
+  });
+}else{
+  $('status').textContent = 'Este navegador não abre arquivos por duplo clique. Use Chrome ou Edge no computador.';
+}
+
+let pedido;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; $('instalar').hidden = false; });
+$('instalar').onclick = async () => { pedido.prompt(); await pedido.userChoice; $('instalar').hidden = true; };
+addEventListener('appinstalled', () => { $('status').textContent = 'Instalado.'; });
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

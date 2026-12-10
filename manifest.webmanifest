@@ -1,0 +1,16 @@
+{
+  "name": "Teste Memorial",
+  "short_name": "Teste Memorial",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f4e5f",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "file_handlers": [
+    { "action": "./", "accept": { "application/x-memorial": [".memorial"] } }
+  ]
+}
